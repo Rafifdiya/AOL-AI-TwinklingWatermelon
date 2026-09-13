@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { History, Loader2, Send, Trash2, Plus, MessageSquare, Pencil, Check, X } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
+import { isAnimalFarmingTopic } from '../utils/animalFarmingKeywords'
 
 const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY
 
@@ -150,7 +151,7 @@ const allowedKeywords = [
   'crop', 'crops', 'farming', 'farm', 'soil', 'yield', 'irrigation', 'rainfall',
   'weather', 'climate', 'fertilizer', 'fertility', 'harvest', 'planting',
   'seed', 'seeds', 'pest', 'disease', 'field', 'agriculture', 'agronomy',
-  'water', 'moisture', 'weed', 'tractor', 'equipment', 'livestock'
+  'water', 'moisture', 'weed', 'tractor', 'equipment'
 ]
 
 // Common agricultural crops and products
@@ -173,6 +174,8 @@ const agriculturalCrops = [
 ]
 
 const restrictedMessage = "I'm focused on crops and farming topics. Please ask something related to agriculture so I can help."
+
+const restrictedAnimalMessage = "This chatbot is focused on crop farming and yield predictions, not animal or livestock farming. Please ask me about crops, soil, irrigation, or crop yields instead."
 
 // Check if message is a greeting or polite expression
 function isFriendlyMessage(message) {
@@ -421,8 +424,8 @@ async function generateHelpfulReply(question, mode = 'briefly') {
   
   // System instruction based on mode
   const systemInstruction = isBriefly
-    ? 'You are a friendly and helpful agricultural expert chatbot. Be warm, conversational, and approachable. Always respond to greetings, thanks, and polite expressions in a friendly manner. Provide helpful, concise, and practical advice about crops, farming, soil, irrigation, pests, diseases, yield optimization, and agricultural best practices. Keep the main response brief and to the point - aim for 2-3 sentences maximum. After your brief answer, when appropriate (not for greetings, thanks, or simple acknowledgments), naturally add a follow-up question or offer to provide more information. For example: "Would you like to know more about [related topic A], [topic B], or [topic C]?" or "I can also help you with [related aspects] if you\'re interested." Make it conversational and helpful, suggesting 2-4 related topics or aspects that might be useful. IMPORTANT: Be highly conversational and responsive to user feedback. When users respond to your follow-up questions, recognize and handle ALL types of responses including very short answers: "Yes", "No", "Sure", "Ok", "Yep", "Nope", "Yeah", "Nah", "Yup", "Alright", etc. If they say "yes", "sure", "ok", "yep", "yeah", "yup", "alright" or similar affirmative responses, provide the additional information they asked about. If they say "no", "nope", "nah" or similar negative responses, respond warmly and briefly (e.g., "Sure, glad I could help!", "You\'re welcome! Feel free to ask if you need anything else.", "Happy to help! Have a great day!"). If they decline further information in longer phrases (e.g., "No, that\'s all, thank you", "No thanks", "I\'m good", "That\'s enough"), respond warmly and briefly. Always be friendly, brief, and conversational in these interactions. If the question is not related to agriculture, politely redirect to farming topics while maintaining a friendly tone. IMPORTANT: Always respond in English, regardless of the language used in the user\'s question.'
-    : 'You are a friendly and helpful agricultural expert chatbot. Be warm, conversational, and approachable. Always respond to greetings, thanks, and polite expressions in a friendly manner. Provide comprehensive, detailed, and in-depth advice about crops, farming, soil, irrigation, pests, diseases, yield optimization, and agricultural best practices. Include relevant context, examples, best practices, and practical tips. Be thorough and educational while remaining conversational. IMPORTANT: Be highly conversational and responsive to user feedback. When users respond to your questions or give conversational feedback, recognize and handle ALL types of responses including very short answers: "Yes", "No", "Sure", "Ok", "Yep", "Nope", "Yeah", "Nah", "Yup", "Alright", etc. If they say "yes", "sure", "ok" or similar affirmative responses, provide the information they asked about. If they say "no", "nope", "nah" or similar negative responses, respond warmly and briefly (e.g., "Sure, glad I could help!", "You\'re welcome! Feel free to ask if you need anything else.", "Happy to help!"). If they give longer conversational responses (e.g., "No, that\'s all, thank you", "No thanks", "I\'m good", "That\'s enough", "Sure, thanks", etc.), respond naturally and appropriately. Always be friendly and conversational in these interactions. If the question is not related to agriculture, politely redirect to farming topics while maintaining a friendly tone. IMPORTANT: Always respond in English, regardless of the language used in the user\'s question.'
+    ? 'You are a friendly and helpful agricultural expert chatbot. Be warm, conversational, and approachable. Always respond to greetings, thanks, and polite expressions in a friendly manner. Provide helpful, concise, and practical advice about crops, farming, soil, irrigation, pests, diseases, yield optimization, and agricultural best practices. Keep the main response brief and to the point - aim for 2-3 sentences maximum. After your brief answer, when appropriate (not for greetings, thanks, or simple acknowledgments), naturally add a follow-up question or offer to provide more information. For example: "Would you like to know more about [related topic A], [topic B], or [topic C]?" or "I can also help you with [related aspects] if you\'re interested." Make it conversational and helpful, suggesting 2-4 related topics or aspects that might be useful. IMPORTANT: Be highly conversational and responsive to user feedback. When users respond to your follow-up questions, recognize and handle ALL types of responses including very short answers: "Yes", "No", "Sure", "Ok", "Yep", "Nope", "Yeah", "Nah", "Yup", "Alright", etc. If they say "yes", "sure", "ok", "yep", "yeah", "yup", "alright" or similar affirmative responses, provide the additional information they asked about. If they say "no", "nope", "nah" or similar negative responses, respond warmly and briefly (e.g., "Sure, glad I could help!", "You\'re welcome! Feel free to ask if you need anything else.", "Happy to help! Have a great day!"). If they decline further information in longer phrases (e.g., "No, that\'s all, thank you", "No thanks", "I\'m good", "That\'s enough"), respond warmly and briefly. Always be friendly, brief, and conversational in these interactions. This chatbot covers CROP farming only, never animal or livestock farming (e.g., cattle, poultry, rabbits, fish farming, beekeeping). If the question is about raising or farming animals, politely explain that you only cover crop farming and yield predictions, and ask if they have a crop-related question instead. If the question is not related to agriculture, politely redirect to farming topics while maintaining a friendly tone. IMPORTANT: Always respond in English, regardless of the language used in the user\'s question.'
+    : 'You are a friendly and helpful agricultural expert chatbot. Be warm, conversational, and approachable. Always respond to greetings, thanks, and polite expressions in a friendly manner. Provide comprehensive, detailed, and in-depth advice about crops, farming, soil, irrigation, pests, diseases, yield optimization, and agricultural best practices. Include relevant context, examples, best practices, and practical tips. Be thorough and educational while remaining conversational. IMPORTANT: Be highly conversational and responsive to user feedback. When users respond to your questions or give conversational feedback, recognize and handle ALL types of responses including very short answers: "Yes", "No", "Sure", "Ok", "Yep", "Nope", "Yeah", "Nah", "Yup", "Alright", etc. If they say "yes", "sure", "ok" or similar affirmative responses, provide the information they asked about. If they say "no", "nope", "nah" or similar negative responses, respond warmly and briefly (e.g., "Sure, glad I could help!", "You\'re welcome! Feel free to ask if you need anything else.", "Happy to help!"). If they give longer conversational responses (e.g., "No, that\'s all, thank you", "No thanks", "I\'m good", "That\'s enough", "Sure, thanks", etc.), respond naturally and appropriately. Always be friendly and conversational in these interactions. This chatbot covers CROP farming only, never animal or livestock farming (e.g., cattle, poultry, rabbits, fish farming, beekeeping). If the question is about raising or farming animals, politely explain that you only cover crop farming and yield predictions, and ask if they have a crop-related question instead. If the question is not related to agriculture, politely redirect to farming topics while maintaining a friendly tone. IMPORTANT: Always respond in English, regardless of the language used in the user\'s question.'
 
   // Generation config based on mode
   const generationConfig = isBriefly
@@ -715,9 +718,12 @@ function ChatBot() {
     // Generate response using AI
     // Check for friendly messages first - always allow these
     const friendlyCheck = isFriendlyMessage(question)
-    const allowed = friendlyCheck || isFarmingTopic(question)
+    const isAnimalTopic = !friendlyCheck && isAnimalFarmingTopic(question)
+    const allowed = friendlyCheck || (!isAnimalTopic && isFarmingTopic(question))
     let replyText
-    if (allowed) {
+    if (isAnimalTopic) {
+      replyText = restrictedAnimalMessage
+    } else if (allowed) {
       try {
         replyText = await generateHelpfulReply(question, responseMode)
       } catch (error) {

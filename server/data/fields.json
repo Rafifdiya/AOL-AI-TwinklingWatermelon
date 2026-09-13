@@ -318,5 +318,58 @@
     "verificationRequested": false,
     "createdAt": "2026-01-04T13:59:02.647Z",
     "updatedAt": "2026-01-04T13:59:02.647Z"
+  },
+  {
+    "id": "1789283982879",
+    "userId": "1789282766584",
+    "location": "Iowa, USA",
+    "cropType": "Corn",
+    "soilType": "Loam",
+    "rainfall": "600",
+    "expectedYield": "12.5 tons/hectare",
+    "riskLevel": "Critical",
+    "riskFactors": [
+      "Potential for uneven rainfall distribution: While 600mm annual rainfall is good, dry spells during critical growth stages like tasseling, silking, or grain fill could still induce temporary water stress, impacting yield.",
+      "Persistent pest and disease pressure: Iowa's prevalent corn production means a constant risk from common pests such as corn rootworm and European corn borer, and diseases like Gray Leaf Spot or Northern Corn Leaf Blight, requiring vigilant management.",
+      "Optimizing nutrient uptake: Even with ideal loam soil, achieving peak yields requires precise nutrient management. Slight imbalances or inefficient application of macro and micronutrients can subtly limit genetic yield potential."
+    ],
+    "tips": [
+      "Conduct annual soil testing to monitor nutrient levels and soil pH. Based on results, implement a split nitrogen application strategy to align with corn's uptake curve, maximizing efficiency and minimizing loss in the loam soil.",
+      "Select high-performing corn hybrids specifically adapted to Iowa's growing conditions, focusing on traits like robust disease resistance (e.g., against common leaf diseases) and appropriate maturity for the region's growing season.",
+      "Implement a comprehensive integrated pest management (IPM) strategy, including regular field scouting for pests like corn rootworm and diseases. Utilize resistant hybrids, crop rotation, and targeted pesticide applications only when economic thresholds are met.",
+      "Maintain optimal plant populations and uniform spacing according to the chosen hybrid's recommendations to ensure efficient resource utilization (light, water, nutrients) and maximize yield potential in the fertile loam soil.",
+      "Monitor weather forecasts closely and, if feasible, be prepared for supplemental irrigation during critical reproductive stages (tasseling, silking, grain fill) if dry periods occur, even with 600mm annual rainfall, to prevent yield loss from temporary water stress."
+    ],
+    "imageUrl": null,
+    "verified": "12.5 tons/hectare",
+    "verificationRequested": false,
+    "createdAt": "2026-09-13T07:19:42.879Z",
+    "updatedAt": "2026-09-13T07:19:42.879Z"
+  },
+  {
+    "id": "1789284319306",
+    "userId": "1789282766584",
+    "location": "Iowa, USA",
+    "cropType": "Corn",
+    "soilType": "Loam",
+    "rainfall": "600",
+    "expectedYield": "8.0 tons/hectare",
+    "riskLevel": "Minimal",
+    "riskFactors": [
+      "Regional climate conditions in Iowa, USA may present seasonal challenges for Corn production",
+      "Loam soil characteristics may require specific management practices for optimal Corn yield"
+    ],
+    "tips": [
+      "Conduct regular soil testing to monitor pH, nutrient levels, and adjust fertilization program specifically for Corn requirements",
+      "Implement integrated pest management (IPM) strategies including crop rotation, beneficial insects, and targeted pesticide application for Corn",
+      "Optimize planting density and spacing based on Corn variety recommendations and local growing conditions to maximize yield potential",
+      "Monitor Corn growth stages closely and adjust management practices based on plant development and environmental conditions",
+      "Monitor Corn growth stages closely and adjust management practices based on plant development and environmental conditions"
+    ],
+    "imageUrl": null,
+    "verified": "8.0 tons/hectare",
+    "verificationRequested": false,
+    "createdAt": "2026-09-13T07:25:19.306Z",
+    "updatedAt": "2026-09-13T07:25:19.306Z"
   }
 ]

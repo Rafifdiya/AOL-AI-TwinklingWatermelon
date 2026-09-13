@@ -14,6 +14,17 @@ function MyFields() {
     loadFields()
   }, [])
 
+  // Lock background scroll while the detail modal is open
+  useEffect(() => {
+    if (selectedField) {
+      const previousOverflow = document.body.style.overflow
+      document.body.style.overflow = 'hidden'
+      return () => {
+        document.body.style.overflow = previousOverflow
+      }
+    }
+  }, [selectedField])
+
   const loadFields = async () => {
     try {
       setLoading(true)
@@ -130,88 +141,119 @@ function MyFields() {
     <div className="max-w-4xl mx-auto px-3 sm:px-4 md:px-6">
       {/* Detail Modal */}
       {selectedField && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3 sm:p-4">
-          <div className="bg-harvest-gray rounded-xl border border-harvest-light-gray max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="sticky top-0 bg-harvest-gray border-b border-harvest-light-gray p-3 sm:p-4 flex items-center justify-between">
-              <h3 className="text-lg sm:text-xl font-bold text-white">Field Details</h3>
+        <div
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-start justify-center z-50 p-3 sm:p-4 pt-16 sm:pt-20 overflow-y-auto animate-fade-in"
+          onClick={() => setSelectedField(null)}
+        >
+          <div
+            className="bg-harvest-gray rounded-2xl border border-harvest-light-gray shadow-2xl shadow-black/40 max-w-3xl lg:max-w-4xl w-full max-h-[80vh] flex flex-col animate-fade-in-up"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex-shrink-0 bg-gradient-to-r from-harvest-gray to-harvest-dark border-b border-harvest-light-gray p-3 sm:p-4 flex items-center justify-between rounded-t-2xl">
+              <div className="flex items-center gap-2">
+                <Eye className="text-harvest-green" size={20} />
+                <h3 className="text-lg sm:text-xl font-bold text-white">Field Details</h3>
+              </div>
               <button
                 onClick={() => setSelectedField(null)}
-                className="text-gray-400 hover:text-white transition-colors"
+                className="text-gray-400 hover:text-harvest-green transition-colors"
+                title="Close"
               >
                 <X size={24} />
               </button>
             </div>
-            <div className="p-4 sm:p-6 space-y-4 sm:space-y-6">
-              <div>
-                <h4 className="text-gray-400 text-sm font-medium mb-2">Location</h4>
-                <p className="text-white">{selectedField.location}</p>
+
+            <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 overflow-y-auto scrollbar-thin">
+              {/* Core details laid out horizontally so it reads left-to-right instead of one long column */}
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <div>
+                  <h4 className="text-gray-400 text-sm font-medium mb-1">Location</h4>
+                  <p className="text-white">{selectedField.location}</p>
+                </div>
+                <div>
+                  <h4 className="text-gray-400 text-sm font-medium mb-1">Crop Type</h4>
+                  <p className="text-white">{selectedField.cropType}</p>
+                </div>
+                <div>
+                  <h4 className="text-gray-400 text-sm font-medium mb-1">Soil Type</h4>
+                  <p className="text-white">{selectedField.soilType}</p>
+                </div>
+                <div>
+                  <h4 className="text-gray-400 text-sm font-medium mb-1">Expected Rainfall</h4>
+                  <p className="text-white">{selectedField.rainfall}mm</p>
+                </div>
+                {selectedField.temperature && (
+                  <div>
+                    <h4 className="text-gray-400 text-sm font-medium mb-1">Average Temperature</h4>
+                    <p className="text-white">{selectedField.temperature}°C</p>
+                  </div>
+                )}
+                {selectedField.expectedYield && (
+                  <div>
+                    <h4 className="text-gray-400 text-sm font-medium mb-1">Expected Yield</h4>
+                    <p className="text-xl font-bold text-harvest-green">{selectedField.expectedYield}</p>
+                  </div>
+                )}
+                {selectedField.riskLevel && (
+                  <div>
+                    <h4 className="text-gray-400 text-sm font-medium mb-1">Risk Level</h4>
+                    <p className={`text-lg font-semibold ${
+                      selectedField.riskLevel.toLowerCase() === 'minimal' ? 'text-green-500' :
+                      selectedField.riskLevel.toLowerCase() === 'low' ? 'text-lime-400' :
+                      selectedField.riskLevel.toLowerCase() === 'medium' ? 'text-yellow-400' :
+                      selectedField.riskLevel.toLowerCase() === 'high' ? 'text-orange-500' :
+                      selectedField.riskLevel.toLowerCase() === 'critical' ? 'text-red-500' :
+                      'text-gray-400'
+                    }`}>
+                      {selectedField.riskLevel}
+                      {selectedField.riskLevel.toLowerCase() === 'critical' ? ' ⚠️' : ''}
+                    </p>
+                  </div>
+                )}
               </div>
-              <div>
-                <h4 className="text-gray-400 text-sm font-medium mb-2">Crop Type</h4>
-                <p className="text-white">{selectedField.cropType}</p>
-              </div>
-              <div>
-                <h4 className="text-gray-400 text-sm font-medium mb-2">Soil Type</h4>
-                <p className="text-white">{selectedField.soilType}</p>
-              </div>
-              <div>
-                <h4 className="text-gray-400 text-sm font-medium mb-2">Expected Rainfall</h4>
-                <p className="text-white">{selectedField.rainfall}mm</p>
-              </div>
-              {selectedField.temperature && (
-                <div>
-                  <h4 className="text-gray-400 text-sm font-medium mb-2">Average Temperature</h4>
-                  <p className="text-white">{selectedField.temperature}°C</p>
+
+              {/* Risk factors + tips side-by-side on wider screens */}
+              {((selectedField.riskFactors && selectedField.riskFactors.length > 0) ||
+                (selectedField.tips && selectedField.tips.length > 0)) && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 border-t border-harvest-light-gray pt-4 sm:pt-6">
+                  {selectedField.riskFactors && selectedField.riskFactors.length > 0 && (
+                    <div>
+                      <h4 className="text-gray-400 text-sm font-medium mb-2">Risk Factors</h4>
+                      <ul className="list-disc list-inside text-white space-y-1 text-sm">
+                        {selectedField.riskFactors.map((factor, index) => (
+                          <li key={index}>{factor}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {selectedField.tips && selectedField.tips.length > 0 && (
+                    <div>
+                      <h4 className="text-gray-400 text-sm font-medium mb-2">Actionable Tips</h4>
+                      <ol className="list-decimal list-inside text-white space-y-2 text-sm">
+                        {selectedField.tips.map((tip, index) => (
+                          <li key={index}>{tip}</li>
+                        ))}
+                      </ol>
+                    </div>
+                  )}
                 </div>
               )}
-              {selectedField.expectedYield && (
-                <div>
-                  <h4 className="text-gray-400 text-sm font-medium mb-2">Expected Yield</h4>
-                  <p className="text-2xl font-bold text-harvest-green">{selectedField.expectedYield}</p>
-                </div>
-              )}
-              {selectedField.riskLevel && (
-                <div>
-                  <h4 className="text-gray-400 text-sm font-medium mb-2">Risk Level</h4>
-                  <p className={`text-lg font-semibold ${
-                    selectedField.riskLevel.toLowerCase() === 'minimal' ? 'text-green-500' :
-                    selectedField.riskLevel.toLowerCase() === 'low' ? 'text-lime-400' :
-                    selectedField.riskLevel.toLowerCase() === 'medium' ? 'text-yellow-400' :
-                    selectedField.riskLevel.toLowerCase() === 'high' ? 'text-orange-500' :
-                    selectedField.riskLevel.toLowerCase() === 'critical' ? 'text-red-500' :
-                    'text-gray-400'
-                  }`}>
-                    {selectedField.riskLevel}
-                    {selectedField.riskLevel.toLowerCase() === 'critical' ? ' ⚠️' : ''}
-                  </p>
-                </div>
-              )}
-              {selectedField.riskFactors && selectedField.riskFactors.length > 0 && (
-                <div>
-                  <h4 className="text-gray-400 text-sm font-medium mb-2">Risk Factors</h4>
-                  <ul className="list-disc list-inside text-white space-y-1">
-                    {selectedField.riskFactors.map((factor, index) => (
-                      <li key={index}>{factor}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              {selectedField.tips && selectedField.tips.length > 0 && (
-                <div>
-                  <h4 className="text-gray-400 text-sm font-medium mb-2">Actionable Tips</h4>
-                  <ol className="list-decimal list-inside text-white space-y-2">
-                    {selectedField.tips.map((tip, index) => (
-                      <li key={index}>{tip}</li>
-                    ))}
-                  </ol>
-                </div>
-              )}
+
               {selectedField.imageUrl && (
-                <div>
+                <div className="border-t border-harvest-light-gray pt-4 sm:pt-6">
                   <h4 className="text-gray-400 text-sm font-medium mb-2">Field Image</h4>
-                  <img src={selectedField.imageUrl} alt="Field" className="rounded-lg max-w-full" />
+                  <img src={selectedField.imageUrl} alt="Field" className="rounded-lg max-w-full max-h-64 object-contain" />
                 </div>
               )}
+            </div>
+
+            <div className="flex-shrink-0 border-t border-harvest-light-gray p-3 sm:p-4 flex justify-end rounded-b-2xl">
+              <button
+                onClick={() => setSelectedField(null)}
+                className="px-4 py-2 rounded-lg bg-harvest-light-gray text-white text-sm font-medium hover:bg-harvest-green transition-colors duration-200"
+              >
+                Close
+              </button>
             </div>
           </div>
         </div>

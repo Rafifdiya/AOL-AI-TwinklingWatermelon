@@ -1,6 +1,6 @@
 import { CheckCircle2, AlertTriangle, XCircle, AlertOctagon, ShieldCheck, Save, Info } from 'lucide-react'
 
-function Results({ results, onClear, onSave, saving, saveSuccess }) {
+function Results({ results, onClear, onSave, saving, saveSuccess, fieldSaved }) {
   const getRiskColor = (riskLevel) => {
     switch (riskLevel?.toLowerCase()) {
       case 'minimal':
@@ -60,11 +60,11 @@ function Results({ results, onClear, onSave, saving, saveSuccess }) {
           {onSave && (
             <button
               onClick={onSave}
-              disabled={saving}
+              disabled={saving || fieldSaved}
               className="flex items-center justify-center gap-2 bg-harvest-green text-white px-3 sm:px-4 py-2 rounded-lg font-medium text-sm sm:text-base hover:bg-green-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Save size={16} />
-              {saving ? 'Saving...' : 'Save Field'}
+              {saving ? 'Saving...' : fieldSaved ? 'Saved' : 'Save Field'}
             </button>
           )}
           {saveSuccess && (

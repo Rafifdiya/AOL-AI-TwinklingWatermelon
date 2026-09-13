@@ -4,6 +4,7 @@ import ImageUpload from './ImageUpload'
 import Results from './Results'
 import { getPrediction } from '../services/api'
 import { saveField } from '../services/fieldsApi'
+import { isAnimalFarmingTopic } from '../utils/animalFarmingKeywords'
 
 const SOIL_TYPES = ['Clay', 'Sandy', 'Loam', 'Silt', 'Peat', 'Chalky']
 const COMMON_CROPS = [
@@ -25,6 +26,7 @@ function Predictor() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
   const [saveSuccess, setSaveSuccess] = useState(false)
+  const [fieldSaved, setFieldSaved] = useState(false)
   const [queued, setQueued] = useState(false)
   const [showCustomCropInput, setShowCustomCropInput] = useState(false)
 
@@ -35,6 +37,7 @@ function Predictor() {
       [name]: value
     }))
     setError(null)
+    setFieldSaved(false)
   }
 
   const validateForm = () => {
@@ -44,6 +47,10 @@ function Predictor() {
     }
     if (!formData.cropType.trim()) {
       setError('Please select or enter a crop type')
+      return false
+    }
+    if (isAnimalFarmingTopic(formData.cropType)) {
+      setError('This app only supports crop farming, not animal or livestock farming. Please enter a crop type (e.g., Wheat, Rice, Corn).')
       return false
     }
     if (!formData.soilType) {
@@ -65,6 +72,7 @@ function Predictor() {
     e.preventDefault()
     setError(null)
     setResults(null)
+    setFieldSaved(false)
 
     if (!validateForm()) {
       return
@@ -144,6 +152,7 @@ function Predictor() {
     setError(null)
     setQueued(false)
     setSaveSuccess(false)
+    setFieldSaved(false)
     setShowCustomCropInput(false)
   }
 
@@ -159,6 +168,10 @@ function Predictor() {
   }
 
   const handleSaveField = async () => {
+    if (fieldSaved) {
+      return
+    }
+
     // Validate form data
     if (!validateForm()) {
       setError('Please fill in all required fields before saving')
@@ -198,6 +211,7 @@ function Predictor() {
         verified: isVerified
       })
       setSaveSuccess(true)
+      setFieldSaved(true)
       setTimeout(() => setSaveSuccess(false), 3000)
     } catch (err) {
       setError(err.message || 'Failed to save field')
@@ -389,11 +403,17 @@ function Predictor() {
             <button
               type="button"
               onClick={handleSaveField}
-              disabled={saving || loading}
+              disabled={saving || loading || fieldSaved}
               className="w-full flex items-center justify-center gap-2 bg-harvest-green/80 text-white py-2 sm:py-3 px-4 sm:px-6 rounded-lg font-medium text-sm sm:text-base hover:bg-harvest-green transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Save size={16} />
-              {saving ? 'Saving...' : 'Save Field (Unverified)'}
+              {saving
+                ? 'Saving...'
+                : fieldSaved
+                  ? 'Field Saved'
+                  : results?.expectedYield
+                    ? 'Save Field (Verified)'
+                    : 'Save Field (Unverified)'}
             </button>
             {saveSuccess && !error && (
               <div className="bg-green-500/20 border border-green-500/50 rounded-lg p-3">
@@ -420,12 +440,13 @@ function Predictor() {
               <p className="text-gray-300">Analyzing your data...</p>
             </div>
           ) : results ? (
-            <Results 
-              results={results} 
+            <Results
+              results={results}
               onClear={handleClear}
               onSave={handleSaveField}
               saving={saving}
               saveSuccess={saveSuccess}
+              fieldSaved={fieldSaved}
             />
           ) : (
             <div className="bg-harvest-gray rounded-xl p-4 sm:p-6 md:p-8 border border-harvest-light-gray flex flex-col items-center justify-center min-h-[300px] sm:min-h-[400px]">

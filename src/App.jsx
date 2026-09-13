@@ -34,11 +34,13 @@ function AppContent() {
     return (
       <div className="min-h-screen bg-gradient-to-br from-harvest-dark via-harvest-gray to-harvest-dark flex items-center justify-center">
         <div className="w-full flex flex-col items-center">
-          {authView === 'signin' ? (
-            <SignIn />
-          ) : (
-            <SignUp />
-          )}
+          <div key={authView} className="w-full flex flex-col items-center animate-fade-in-up">
+            {authView === 'signin' ? (
+              <SignIn />
+            ) : (
+              <SignUp />
+            )}
+          </div>
           <div className="text-center mt-8">
             <button
               onClick={() => setAuthView(authView === 'signin' ? 'signup' : 'signin')}
@@ -58,9 +60,11 @@ function AppContent() {
     <div className="min-h-screen bg-gradient-to-br from-harvest-dark via-harvest-gray to-harvest-dark">
       <Header activeTab={activeTab} setActiveTab={setActiveTab} />
       <main className="container mx-auto px-4 py-8">
-        {activeTab === 'predictor' && <Predictor />}
-        {activeTab === 'fields' && <MyFields />}
-        {activeTab === 'chat' && <ChatBot />}
+        <div key={activeTab} className="animate-fade-in-up">
+          {activeTab === 'predictor' && <Predictor />}
+          {activeTab === 'fields' && <MyFields />}
+          {activeTab === 'chat' && <ChatBot />}
+        </div>
       </main>
     </div>
   )
